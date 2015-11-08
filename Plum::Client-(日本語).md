@@ -1,7 +1,7 @@
 # 同期的なリクエスト
 ```ruby
 client = Plum::Client.start("http2.rhe.jp", 443)
-res = client.post("/inspect", "data", { "user-agent" => "plum-clinet" }) # リクエストが完了（レスポンスボディの受信が完了）するまでブロックする
+res = client.post("/inspect", "data", headers: { "user-agent" => "plum-clinet" }) # リクエストが完了（レスポンスボディの受信が完了）するまでブロックする
 client.close # 即座に（async リクエストの完了を待たずに）GOAWAY フレームを送信し HTTP/2 コネクションを切断する
 p res.finished? # => true レスポンスボディの受信が完了した
 p res.status # => "200"
@@ -12,7 +12,7 @@ p res.headers # => { ":status" => "200", "server" => "Plum/0.1.3", ... }
 ```ruby
 responses = Plum::Client.start("http2.rhe.jp", 443) { |client|
   10.times.map { |i|
-    client.get_async("/inspect?arg=#{i}", "cookie" => "a=b")
+    client.get_async("/inspect?arg=#{i}", headers: { "cookie" => "a=b" })
   }
 } # ブロック内で発行されたリクエストの完了を待ち HTTP/2 コネクションを切断する
 responses.each do |res|
